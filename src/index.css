@@ -153,15 +153,82 @@
 .magic-picker-footer{flex-shrink:0;border-top:1px solid #ffffff0c;background:#1b1926}.magic-picker-footer .magic-duration-row{margin:0;padding:12px 26px 0;border:0}.magic-picker-footer .magic-custom-duration{margin:9px 26px 0}.magic-picker-footer .magic-picker-actions{border:0;padding-top:12px}
 .magic-picker-footer>.error-notice{margin:10px 26px 0;font-size:10px}
 
-.shadow-toggle { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--border, #dedee8); border-radius: 8px; padding: 7px; background: transparent; color: inherit; cursor: pointer; font-size: 11px; }
-.shadow-toggle.active { background: #eee9ff; color: #6550a0; }
 .shadow-message { position: relative; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .shadow-message p { white-space: pre-wrap; }
 .shadow-eye { float: right; touch-action: none; }
 .shadow-image { overflow: hidden; border-radius: 10px; pointer-events: none; }
 .shadow-image img { display: block; max-width: 100%; height: auto; filter: blur(22px); }
 .shadow-image.revealed img { filter: none; }
-.conversation-options { position: relative; }
-.conversation-menu { position: absolute; right: 0; top: 100%; z-index: 30; padding: 5px; min-width: 130px; background: white; border: 1px solid #dedee8; border-radius: 8px; box-shadow: 0 6px 20px #0002; }
-.conversation-menu button { padding: 10px; width: 100%; border: 0; background: transparent; color: #a23d4a; text-align: left; cursor: pointer; }
-@media (max-width: 600px) { .shadow-toggle span { max-width: 42px; line-height: 1.2; } }
+
+/* Keep the conversation title and composer usable on narrow screens. */
+.chat-header{flex-shrink:0}
+.chat-heading h1,.chat-heading>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-heading .magic-active-label{max-width:100%;overflow:hidden}
+.magic-active-label>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.connection-status{flex-shrink:0;white-space:nowrap}
+.shadow-status{display:flex;align-items:center;color:#c3a7ef;flex-shrink:0}
+.action-menu{position:fixed;z-index:110;width:228px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;padding:6px;border:1px solid #ffffff1c;border-radius:12px;background:#24212f;box-shadow:0 12px 45px #0008}
+.action-menu button{display:flex;align-items:center;gap:11px;width:100%;min-height:44px;padding:10px 12px;border:0;border-radius:7px;background:transparent;color:#e2d9ef;text-align:left;font-size:13px}
+.action-menu button>span{flex:1}
+.action-menu button>svg{flex-shrink:0;color:#b7a2d5}
+.action-menu button:hover:not(:disabled),.action-menu button:focus-visible{background:#b698ee15}
+.action-menu button.danger,.action-menu button.danger>svg{color:#ffb4c2}
+.action-menu button.danger{border-top:1px solid #ffffff0d;margin-top:4px}
+.composer,.composer-wrap,.composer textarea{min-width:0}
+.composer-wrap{flex-shrink:0}
+.composer textarea{flex:1;width:0}
+.composer-tools{flex-shrink:0;padding:0;align-self:center}
+.composer-tools .action-menu-trigger{width:40px;height:40px}
+.attachment-preview>span,.conversation-start>p,.shadow-message p{overflow-wrap:anywhere;min-width:0}
+.typing-indicator{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0}
+.voice-recorder{display:flex;align-items:center;gap:8px;min-height:61px;padding:6px;border:1px solid #c598d840;border-radius:11px;background:#211c2a}
+.voice-recorder>.icon-button{flex-shrink:0}
+.voice-recording-status{display:flex;align-items:center;gap:8px;flex:1;min-width:0;font-size:12px;color:#d5c5e8}
+.voice-recording-status>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.voice-recording-status>svg{flex-shrink:0}
+.voice-recording-status time{font-variant-numeric:tabular-nums;white-space:nowrap}
+.recording-mic{color:#ff9bac;animation:recording-pulse 1.2s ease-in-out infinite}
+@keyframes recording-pulse{50%{opacity:.4}}
+.voice-composer{align-items:center}
+.voice-composer>.icon-button{flex-shrink:0}
+.voice-draft{flex:1;min-width:0;padding:5px 0}
+.voice-draft>span{display:block;font-size:10px;color:#ad9bbf;margin-bottom:5px}
+.voice-player-wrap{width:270px;max-width:100%;min-width:0}
+.voice-draft .voice-player-wrap{width:100%}
+.voice-player{display:flex;align-items:center;gap:10px;min-width:0;padding:5px 0}
+.voice-player audio{display:none}
+.voice-play-button{display:grid;place-items:center;width:40px;height:40px;flex-shrink:0;border:0;border-radius:50%;background:#b79be6;color:#231a34}
+.voice-play-button:hover:not(:disabled){background:#cbb3f4}
+.voice-track{flex:1;min-width:0}
+.voice-track input[type=range]{display:block;width:100%;height:22px;padding:0;border:0;box-shadow:none;background:transparent;accent-color:#c3a5f0;cursor:pointer}
+.voice-time{display:block;color:#c2b3d1;font-size:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.voice-speed{padding:5px;min-width:35px;min-height:36px;flex-shrink:0;border:0;border-radius:7px;background:#ffffff0a;color:#d4c5e4;font-size:11px}
+.voice-error{font-size:11px;line-height:1.5;color:#ffb4c2;overflow-wrap:anywhere;margin:5px 0}
+.voice-placeholder{display:flex;align-items:center;gap:8px;color:#b5a7c5;font-size:12px;padding:8px 0}
+.voice-placeholder>svg{flex-shrink:0}
+@media(max-width:700px){
+  .chat-header{padding:10px 12px;gap:8px;min-height:68px}
+  .chat-header>.icon-button{width:40px;height:44px}
+  .chat-heading h1{font-size:15px;line-height:1.5}
+  .chat-heading>span{font-size:11px;line-height:1.6}
+  .chat-header .connection-status{margin:0;font-size:0;gap:0}
+  .chat-heading .magic-active-label{font-size:9px}
+  .composer-wrap{padding:6px 10px max(10px,env(safe-area-inset-bottom))}
+  .composer{gap:3px;padding:4px;border-radius:16px}
+  .composer textarea{font-size:16px;line-height:22px;padding:11px 5px;min-height:44px}
+  .composer-tools .action-menu-trigger{width:40px;height:44px}
+  .send-button{width:44px;height:44px;margin:0;border-radius:12px}
+  .composer-hint{display:none}
+  .message-list{padding-left:12px;padding-right:12px}
+  .message{max-width:94%}
+  .message-body{max-width:100%}
+  .conversation-start h2{overflow-wrap:anywhere}
+  .voice-recording-status{font-size:11px;gap:6px}
+  .voice-recorder>.icon-button,.voice-composer>.icon-button{width:36px;height:44px}
+  .voice-player{gap:7px}
+  .voice-draft>span{font-size:9px}
+  .voice-play-button{width:36px;height:36px}
+  .voice-composer .voice-speed{min-width:30px;padding:3px}
+}
+@media(pointer:coarse){.composer-hint{display:none}}
+@media(prefers-reduced-motion:reduce){.recording-mic{animation:none}}

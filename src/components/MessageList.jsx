@@ -4,6 +4,7 @@ import { Avatar, ErrorNotice, Spinner } from './Shared'
 import { canReact, groupReactions, isActivelyViewing } from '../lib/messaging'
 import { deleteMessage, toggleReaction } from '../services/chatService'
 import { requestImageCleanup } from '../services/images'
+import { requestVoiceCleanup } from '../services/voice'
 import { errorMessage } from '../lib/chat'
 import EmojiPicker from './EmojiPicker'
 import MessageEditor from './MessageEditor'
@@ -12,6 +13,7 @@ import Modal from './Modal'
 import ShadowMessage from './ShadowMessage'
 import { useHoldReveal } from '../hooks/useHoldReveal'
 import MessageActions from './MessageActions'
+import VoiceMessage from './VoiceMessage'
 
 export default function MessageList({ messages, reactions, members, userId, title, loading, hasOlder, loadingOlder, loadOlder, refresh, onRead, shadow }) {
   const reveal = useHoldReveal()
@@ -41,7 +43,7 @@ export default function MessageList({ messages, reactions, members, userId, titl
     return map
   }, [reactions])
   useEffect(() => {
-    const times = messages.filter((message) => !message.deleted_at && message.image?.state === 'ready').map((message) => new Date(message.image.expires_at).getTime()).filter((stamp) => stamp > Date.now())
+    const times = messages.filter((message) => !message.deleted_at).flatMap((message) => [message.image, message.voice]).filter((media) => media?.state === 'ready').map((media) => new Date(media.expires_at).getTime()).filter((stamp) => stamp > Date.now())
     if (!times.length) return
     const timer = setTimeout(() => setNow(Date.now()), Math.min(2147483647, Math.min(...times) - Date.now() + 20))
     return () => clearTimeout(timer)
@@ -88,7 +90,7 @@ export default function MessageList({ messages, reactions, members, userId, titl
   }
   async function remove() {
     setBusy(true); setError('')
-    try { const imageId = await deleteMessage(removing); void requestImageCleanup(imageId); setRemoving(null); await refresh() }
+    try { const mediaId = await deleteMessage(removing); if (messages.find((message) => message.id === removing)?.kind === 'voice') void requestVoiceCleanup(mediaId); else void requestImageCleanup(mediaId); setRemoving(null); await refresh() }
     catch (err) { setError(errorMessage(err)) }
     finally { setBusy(false) }
   }
@@ -109,6 +111,7 @@ export default function MessageList({ messages, reactions, members, userId, titl
           {message.deleted_at ? <p className="deleted-message">This message was deleted</p> : !shadow && editing === message.id ?
             <MessageEditor message={message} onDone={() => setEditing(null)} onChanged={refresh} /> : shadow ? <ShadowMessage message={message} now={currentTime} reveal={reveal} /> : <>
               {message.kind === 'image' && <ImageMessage message={message} now={currentTime} />}
+              {message.kind === 'voice' && <VoiceMessage message={message} now={currentTime} />}
               {message.content && <p>{message.content}</p>}
             </>}
           <div className="message-footer">
@@ -126,5 +129,5 @@ export default function MessageList({ messages, reactions, members, userId, titl
         </div>
       </article>
     </div>
-  })}</>}</div>{reacting && <EmojiPicker anchorRef={reactionAnchor} onSelect={(emoji) => react(reacting, emoji)} onClose={() => setReacting(null)} />}{removing && <Modal title="Delete this message?" description="Your message will be replaced with a deleted-message notice. Attached images will also be removed." onClose={() => { if (!busy) setRemoving(null) }}><ErrorNotice>{error}</ErrorNotice><div className="editor-actions"><button className="button secondary" onClick={() => setRemoving(null)} disabled={busy}>Cancel</button><button className="button danger-button" onClick={remove} disabled={busy}>{busy ? 'Deleting…' : 'Delete message'}</button></div></Modal>}</>
+  })}</>}</div>{reacting && <EmojiPicker anchorRef={reactionAnchor} onSelect={(emoji) => react(reacting, emoji)} onClose={() => setReacting(null)} />}{removing && <Modal title="Delete this message?" description="Your message will be replaced with a deleted-message notice. Attached images and voice notes will also be removed." onClose={() => { if (!busy) setRemoving(null) }}><ErrorNotice>{error}</ErrorNotice><div className="editor-actions"><button className="button secondary" onClick={() => setRemoving(null)} disabled={busy}>Cancel</button><button className="button danger-button" onClick={remove} disabled={busy}>{busy ? 'Deleting…' : 'Delete message'}</button></div></Modal>}</>
 }

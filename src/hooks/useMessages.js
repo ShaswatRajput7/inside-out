@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../services/supabase'
 import { getMessage, getMessages, getMessagesByIds, getReactions, sendMessage } from '../services/chatService'
 import { sendImage } from '../services/images'
+import { sendVoice } from '../services/voice'
 import { errorMessage, mergeMessages } from '../lib/chat'
 
 export function useMessages(conversationId, userId, onMagicChange) {
@@ -94,7 +95,8 @@ export function useMessages(conversationId, userId, onMagicChange) {
     const scope = state.current
     let message
     try {
-      if (attachment) { await sendImage(conversationId, content, attachment, pending); message = await getMessage(pending.id) }
+      if (attachment?.kind === 'voice') { await sendVoice(conversationId, attachment, pending); message = await getMessage(pending.id) }
+      else if (attachment) { await sendImage(conversationId, content, attachment, pending); message = await getMessage(pending.id) }
       else message = await sendMessage(conversationId, userId, content, pending.id)
     } catch (err) {
       if (err.code !== '23505') throw err
