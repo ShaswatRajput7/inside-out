@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Menu, Users, MoreHorizontal, Palette, Sparkles, EyeOff } from 'lucide-react'
+import { Menu, Users, Palette, Sparkles, EyeOff, Trash2 } from 'lucide-react'
 import { useMessages } from '../hooks/useMessages'
 import { conversationTitle } from '../lib/chat'
 import { Avatar, ErrorNotice } from './Shared'
@@ -16,9 +16,10 @@ import Modal from './Modal'
 import { clearConversation } from '../services/chatService'
 import { errorMessage } from '../lib/chat'
 import { findMagicEffect } from '../lib/magic'
+import ActionMenu from './ActionMenu'
 
 export default function ChatWindow({ conversation, userId, onMenu, onMembers, onRead, sendTyping, typingUsers = {}, onlineUsers = [], shadow, onToggleShadow, onCleared }) {
-  const [menuOpen, setMenuOpen] = useState(false), [clearing, setClearing] = useState(false), [clearOpen, setClearOpen] = useState(false), [clearError, setClearError] = useState('')
+  const [clearing, setClearing] = useState(false), [clearOpen, setClearOpen] = useState(false), [clearError, setClearError] = useState('')
   async function clear() {
     setClearing(true); setClearError('')
     try { const cutoff = await clearConversation(conversation.id); await onCleared(cutoff); setClearOpen(false) }
@@ -42,17 +43,21 @@ export default function ChatWindow({ conversation, userId, onMenu, onMembers, on
       <button className="icon-button mobile-menu" onClick={onMenu} aria-label="Open conversations"><Menu size={21} /></button>
       <Avatar name={title} group={conversation.type === 'group'} small />
       <div className="chat-heading">
-        <h1>{title}</h1>
+        <h1 title={title}>{title}</h1>
         <span>{conversation.type === 'group' ? `${conversation.members.length} members · ${onlineUsers.length} online` : onlineUsers.some((id) => id !== userId) ? 'Online' : 'Offline · Direct conversation'}</span>
         {magic.active && <button className="magic-active-label" onClick={() => setMagicPickerOpen(true)}><Sparkles size={11} /><span>{magic.effect.name} · {magic.remaining}</span></button>}
       </div>
-      <div className={`connection-status ${chat.connection === 'connected' ? '' : 'disconnected'}`} title="Message connection status">
+      <div className={`connection-status ${chat.connection === 'connected' ? '' : 'disconnected'}`} role="status" aria-label={`Message connection: ${chat.connection}`} title="Message connection status">
         <span className="status-dot" />{chat.connection === 'connected' ? 'Connected' : chat.connection === 'offline' ? 'Offline' : 'Reconnecting…'}
       </div>
-      <button className={`shadow-toggle ${shadow ? 'active' : ''}`} role="switch" aria-checked={shadow} onClick={onToggleShadow}><EyeOff size={16} /><span>Shadow Mode</span></button>
-      <button className="icon-button theme-trigger" onClick={() => setThemePickerOpen(true)} aria-label="Change theme" title="Change theme" disabled={appearance.loading}><Palette size={19} /></button>
-      {direct && <button className={`icon-button magic-trigger ${magic.active ? 'active' : ''}`} onClick={() => setMagicPickerOpen(true)} aria-label="Chat Magic" title="Chat Magic" disabled={magic.loading}><Sparkles size={19} /></button>}
-      {conversation.type === 'group' ? <button className="icon-button" onClick={onMembers} aria-label="View and manage group members" title="Group members"><Users size={20} /></button> : <div className="conversation-options"><button className="icon-button" aria-label="Conversation options" aria-expanded={menuOpen} aria-haspopup="menu" onClick={() => setMenuOpen(!menuOpen)} onKeyDown={(event) => { if (event.key === 'Escape') setMenuOpen(false) }}><MoreHorizontal size={20} /></button>{menuOpen && <div className="conversation-menu" role="menu" onKeyDown={(event) => { if (event.key === 'Escape') setMenuOpen(false) }}><button role="menuitem" onClick={() => { setMenuOpen(false); setClearOpen(true) }}>Clear Chat</button></div>}</div>}
+      {shadow && <span className="shadow-status" title="Shadow Mode is on" aria-label="Shadow Mode is on"><EyeOff size={15} /></span>}
+      <ActionMenu label="Conversation options" items={[
+        { label: 'Shadow Mode', icon: EyeOff, checked: Boolean(shadow), onSelect: onToggleShadow },
+        { label: 'Change theme', icon: Palette, disabled: appearance.loading, onSelect: () => setThemePickerOpen(true) },
+        direct && { label: 'Chat Magic', icon: Sparkles, disabled: magic.loading, onSelect: () => setMagicPickerOpen(true) },
+        !direct && { label: 'Group members', icon: Users, onSelect: onMembers },
+        direct && { label: 'Clear Chat', icon: Trash2, danger: true, onSelect: () => setClearOpen(true) },
+      ]} />
     </header>
     <ErrorNotice>{chat.error}</ErrorNotice>
     <ErrorNotice>{appearance.error}</ErrorNotice>
